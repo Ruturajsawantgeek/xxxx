@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Scaledrone Chat + Base64 File Sharing</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="https://cdn.scaledrone.com/scaledrone.min.js"></script>
+<style>
+body {
+  margin:0; font-family:sans-serif;
+  display:flex; flex-direction:column;
+  height:100vh; background:#f5f5f5; color:#000;
+}
+body.dark { background:#121212; color:#e0e0e0; }
+
+.top-controls {
+  display:flex; justify-content:flex-end;
+  padding:8px; gap:10px;
+}
+.button {
+  padding:8px; border:none; cursor:pointer;
+  border-radius:6px; background:#ddd;
+}
+body.dark .button { background:#333; color:#eee; }
+
+.members-count, .members-list, .messages {
+  padding:10px; margin:10px; border-radius:8px;
+  background:rgba(255,255,255,0.7);
+}
+body.dark .members-count, body.dark .members-list, body.dark .messages {
+  background:rgba(30,30,30,0.7);
+}
+
+.messages { flex:1; overflow:auto; }
+.message { margin:5px 0; }
+.member { font-weight:bold; }
+
+.timestamp { font-size:0.8em; margin-left:5px; color:#666; }
+body.dark .timestamp { color:#aaa; }
+
+.message-form {
+  display:flex; padding:10px; gap:5px;
+}
+.message-form__input {
+  flex:1; padding:10px; border-radius:6px;
+  border:1px solid #ccc;
+}
+body.dark .message-form__input {
+  background:#222; color:#eee; border-color:#444;
+}
+.message-form__button {
+  padding:10px; background:#ddd; border:none; border-radius:6px;
+}
+body.dark .message-form__button {
+  background:#333; color:#eee;
+}
+
+#emojiPicker {
+  position:absolute; bottom:60px; right:10px;
+  display:flex; flex-wrap:wrap; gap:6px;
+  max-width:200px; padding:8px;
+  border-radius:8px;
+  background:rgba(255,255,255,0.8);
+  opacity:0; pointer-events:none;
+  transform:translateY(20px);
+  transition:0.25s ease;
+}
+#emojiPicker.show {
+  opacity:1; pointer-events:auto; transform:translateY(0);
+}
+body.dark #emojiPicker { background:rgba(40,40,40,0.8); }
+#emojiPicker span { font-size:20px; cursor:pointer; }
+</style>
+</head>
+<body>
+
+<div class="top-controls">
+  <button id="darkToggle" class="button">🌙</button>
+</div>
+
+<div class="members-count">-</div>
+<div class="members-list">-</div>
+<div class="messages"></div>
+
+<form class="message-form">
+  <input class="message-form__input" placeholder="Type a message.." type="text"/>
+  
+  <input type="file" id="fileInput" style="display:none;">
+  <button id="fileButton" type="button" class="button">📁</button>
+
+  <button id="emojiButton" type="button" class="button">😀</button>
+
+  <input class="message-form__button" type="submit" value="Send"/>
+</form>
+
+<div id="emojiPicker">
+  <span>😀</span><span>😂</span><span>😎</span><span>😍</span><span>👍</span><span>🎉</span>
+</div>
+
+<script>
+/* UI Elements */
+const darkToggle = document.getElementById("darkToggle");
+const messages = document.querySelector(".messages");
+const membersCount = document.querySelector(".members-count");
+const membersList = document.querySelector(".members-list");
+const inputField = document.querySelector(".message-form__input");
+const form = document.querySelector(".message-form");
+const fileInput = document.getElementById("fileInput");
+const fileButton = document.getElementById("fileButton");
+const emojiPicker = document.getElementById("emojiPicker");
+const emojiButton = document.getElementById("emojiButton");
+
+document.addEventListener("click", e=>{
+  if(!emojiPicker.contains(e.target) && e.target !== emojiButton)
+    emojiPicker.classList.remove("show");
+});
+
+/* Dark Mode */
+darkToggle.onclick = () => document.body.classList.toggle("dark");
+
+/* Emoji Picker */
+emojiButton.onclick = e=>{
+  e.stopPropagation();
+  emojiPicker.classList.toggle("show");
+};
+emojiPicker.querySelectorAll("span").forEach(e=>{
+  e.onclick = ()=> inputField.value += e.textContent;
+});
+
+/* Scaledrone */
+const CHANNEL_ID = "4cNswoNqM2wVFHPg";
+let drone = new ScaleDrone(CHANNEL_ID, {
+  data: { name: "user_"+Math.floor(Math.random()*9999), color: "#"+(Math.random()*0xFFFFFF<<0).toString(16) }
+});
+
+let members = [];
+
+drone.on('open', err => {
+  if (err) return console.error(err);
+  const room = drone.subscribe("observable-room");
+
+  room.on('members', m => { members = m; updateMembers(); });
+  room.on('member_join', m => { members.push(m); updateMembers(); });
+  room.on('member_leave', ({id}) => {
+    members = members.filter(x => x.id !== id);
+    updateMembers();
+  });
+  room.on('data', (data, member) => member && addMessage(member, data));
+});
+
+/* Members List Update */
+function updateMembers() {
+  membersCount.textContent = members.length + " users online";
+  membersList.innerHTML = "";
+  members.forEach(m=>{
+    let el = document.createElement("div");
+    el.textContent = m.clientData.name;
+    el.style.color = m.clientData.color;
+    membersList.appendChild(el);
+  });
+}
+
+/* Format Time */
+function timestamp() {
+  let d = new Date();
+  return d.getHours().toString().padStart(2,"0")+":"+
+         d.getMinutes().toString().padStart(2,"0");
+}
+
+/* Display Messages */
+function addMessage(member, data) {
+  let el = document.createElement("div");
+  el.className = "message";
+
+  let name = document.createElement("span");
+  name.className = "member";
+  name.style.color = member.clientData.color;
+  name.textContent = member.clientData.name + ": ";
+  el.appendChild(name);
+
+  // If File
+  if (typeof data === "object" && data.type === "file") {
+    let link = document.createElement("a");
+    link.textContent = `📄 ${data.name} (${Math.round(data.size/1024)} KB)`;
+    link.href = "data:" + data.mime + ";base64," + data.data;
+    link.download = data.name;
+    link.style.color = "#2196f3";
+    el.appendChild(link);
+  } else {
+    el.appendChild(document.createTextNode(data));
+  }
+
+  let ts = document.createElement("span");
+  ts.className = "timestamp";
+  ts.textContent = " " + timestamp();
+  el.appendChild(ts);
+
+  messages.appendChild(el);
+  messages.scrollTop = messages.scrollHeight;
+}
+
+/* Send Text */
+form.addEventListener("submit", e=>{
+  e.preventDefault();
+  let text = inputField.value.trim();
+  if (!text) return;
+  inputField.value = "";
+  drone.publish({ room:"observable-room", message: text });
+});
+
+/* Send File → Base64 */
+fileButton.onclick = () => fileInput.click();
+fileInput.onchange = ()=>{
+  const file = fileInput.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = () => {
+    const base64 = reader.result.split(",")[1];
+
+    drone.publish({
+      room: "observable-room",
+      message: {
+        type: "file",
+        name: file.name,
+        size: file.size,
+        mime: file.type,
+        data: base64
+      }
+    });
+    fileInput.value = "";
+  };
+
+  reader.readAsDataURL(file);
+};
+</script>
+</body>
+</html>

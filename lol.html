@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <title>PeerJS File Sharing Demo</title>
+  <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+  <style>
+    body { font-family: Arial, sans-serif; background: #111; color: #eee; padding: 20px; }
+    .box { background: #1c1c1c; padding: 20px; border-radius: 10px; max-width: 500px; margin: auto; }
+    input, button { padding: 10px; border-radius: 6px; border: none; margin: 5px 0; width: 100%; }
+    button { background: #3a82f7; color: white; cursor: pointer; }
+    button:hover { background: #1f62d0; }
+    #log { background:#000; padding:10px; height:150px; overflow-y:auto; border-radius:8px; margin-top:10px; }
+    .filebox { margin-top:20px; }
+    a.download { color:#4aff73; text-decoration:none; font-weight:bold; }
+  </style>
+</head>
+<body>
+<div class="box">
+  <h2>PeerJS P2P File Sharing</h2>
+
+  <label>Your Peer ID:</label>
+  <input id="myId" placeholder="Generated automatically" disabled>
+
+  <label>Connect to peer:</label>
+  <input id="remoteId" placeholder="Enter remote peer ID">
+  <button onclick="connectPeer()">Connect</button>
+
+  <div class="filebox">
+    <input type="file" id="fileInput">
+    <button onclick="sendFile()">Send File</button>
+  </div>
+
+  <h3>Log</h3>
+  <div id="log"></div>
+</div>
+
+<script>
+function log(t){
+  const l=document.getElementById('log');
+  l.innerHTML+=t+"<br>";
+  l.scrollTop=l.scrollHeight;
+}
+
+const peer = new Peer();
+let conn = null;
+
+peer.on('open', id => {
+  document.getElementById('myId').value = id;
+  log("Your ID: "+id);
+});
+
+peer.on('connection', conn => {
+      // Ask user before accepting
+      if (!confirm(`Incoming connection from ${conn.peer}. Accept?`)) {
+        conn.close();
+        return;
+      }
+      setupConnection(conn);
+    });
+
+function connectPeer(){
+  const id = document.getElementById('remoteId').value.trim();
+  if(!id) return;
+  log("Connecting to "+id+"...");
+  conn = peer.connect(id, { reliable:true });
+  setupConn(conn);
+}
+
+function setupConn(c){
+  c.on('open',()=>log("Connected to "+c.peer));
+
+  let buffers=[];
+  let fname="";
+
+  c.on('data', msg => {
+    if(msg.type==='chunk'){
+      buffers.push(msg.data);
+      fname = msg.name;
+    }
+    if(msg.type==='done'){
+      const blob = new Blob(buffers);
+      buffers=[];
+      const url=URL.createObjectURL(blob);
+      log(`Received: <a class='download' href='${url}' download='${fname}'>${fname}</a>`);
+    }
+  });
+}
+
+function sendFile(){
+  if(!conn || !conn.open){ log("Not connected!"); return; }
+
+  const file = document.getElementById('fileInput').files[0];
+  if(!file){ log("Select a file first"); return; }
+
+  const chunkSize = 64 * 1024;
+  const reader = new FileReader();
+  let offset = 0;
+
+  reader.onload = e => {
+    conn.send({ type:'chunk', name:file.name, data:e.target.result });
+    offset += chunkSize;
+    if(offset < file.size) readSlice();
+    else conn.send({ type:'done', name:file.name });
+  };
+
+  function readSlice(){
+    const slice = file.slice(offset, offset+chunkSize);
+    reader.readAsArrayBuffer(slice);
+  }
+
+  readSlice();
+  log("Sending "+file.name+"...");
+}
+</script>
+  <div class="peer-tab" id="peerTab" style="margin-top:16px;padding:12px;background:#0b1220;border-radius:8px">
+    <h3>Active Peers</h3>
+    <div id="peerList" style="display:flex;flex-direction:column;gap:6px;opacity:.9">(none)</div>
+  </div>
+
+<script>
+// --- ACTIVE PEER TAB ---
+const peerListEl = document.getElementById('peerList');
+
+function updatePeerList(list){
+  if(!Array.isArray(list) || list.length === 0){
+    peerListEl.innerHTML = '(none)';
+    return;
+  }
+  peerListEl.innerHTML = '';
+  list.forEach(id => {
+    const btn = document.createElement('button');
+    btn.textContent = id;
+    btn.style.padding = '6px 10px';
+    btn.style.background = '#1e3a8a';
+    btn.style.color = 'white';
+    btn.style.border = '0';
+    btn.style.borderRadius = '6px';
+    btn.onclick = ()=>connectToPeer(id);
+    peerListEl.appendChild(btn);
+  });
+}
+
+// Call this whenever peer list is updated (example):
+// updatePeerList(currentPeersArray);
+</script>
+
+</body>
+</html>

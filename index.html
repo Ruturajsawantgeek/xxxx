@@ -1,0 +1,2130 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="shortcut icon" type="image/x-icon" href="sprouty.png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <title>^3^ ilysmm</title>
+    <script src="webamp.bundle.min.js"></script>
+    <style id="user-custom-styles"></style>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        background: #ffffff;
+  font-family: "Comic Sans MS", "Comic Sans", cursive;
+        color: #000;
+        margin: 0;
+        padding: 0;
+        height: 100vh;
+        overflow: hidden;
+      }
+
+      .window {
+        width: 100%;
+        height: 100vh;
+        background: #ffffff;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .title-bar {
+        background:pink;
+        padding: 3px 5px;
+        color: #fff;
+        font-size: 12px;
+        font-weight: bold;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        cursor: move;
+      }
+
+      .title-bar-text {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
+
+      .title-bar-controls {
+        display: flex;
+        gap: 2px;
+      }
+
+      .title-bar-controls button {
+        width: 16px;
+        height: 14px;
+        padding: 0;
+        border: 1px solid #fff;
+        background: #c0c0c0;
+        font-size: 10px;
+        cursor: pointer;
+      }
+
+      .menu-bar {
+        background: #ffffff;
+        border-bottom: 1px solid #808080;
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        padding: 2px;
+        gap: 2px;
+      }
+
+      .menu-item {
+        padding: 4px 12px;
+        font-size: 11px;
+        background: #ffffff;
+        border: 1px double #fff;
+        border-bottom-color: #000000;
+        margin: 0;
+        cursor: pointer;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      .menu-item:hover {
+        background: #ffffff;
+      }
+
+      .menu-item.active {
+        background: #ff69b4;
+        color: #fff;
+      }
+
+      .chat-container {
+        display: flex;
+        flex: 1;
+        overflow: hidden;
+        position: relative;
+      }
+
+      /* File Sharing Sidebar */
+      .file-sidebar {
+        width: 300px;
+        background: #ffffff;
+        border-left: 2px solid #808080;
+        display: flex;
+        flex-direction: column;
+        transition: transform 0.3s ease;
+        position: absolute;
+        right: 0;
+        top: 0;
+        bottom: 0;
+        z-index: 100;
+      }
+
+      .file-sidebar.collapsed {
+        transform: translateX(100%);
+      }
+
+      .file-sidebar-header {
+        background: #0a246a;
+        color: #fff;
+        padding: 5px 10px;
+        font-size: 12px;
+        font-weight: bold;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .file-sidebar-toggle {
+        position: absolute;
+        right: 305px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: #ffffff;
+        color: #fff;
+        border: 2px solid #808080;
+        padding: 10px 5px;
+        cursor: pointer;
+        font-size: 12px;
+        z-index: 99;
+        transition: right 0.3s ease;
+      }
+
+      .file-sidebar.collapsed + .file-sidebar-toggle {
+        right: 0;
+      }
+
+      .file-upload-area {
+        padding: 10px;
+        border-bottom: 1px solid #808080;
+      }
+
+      .file-upload-area input[type="file"] {
+        width: 100%;
+        padding: 5px;
+        font-size: 11px;
+        margin-bottom: 5px;
+      }
+
+      .file-upload-area button {
+        width: 100%;
+        padding: 5px;
+        background: #ff69b4;
+        color: #fff;
+        border: 1px solid #808080;
+        cursor: pointer;
+        font-size: 11px;
+      }
+
+      .file-list {
+        flex: 1;
+        overflow-y: auto;
+        padding: 10px;
+      }
+
+      .file-item {
+        background: #fff;
+        border: 1px solid #808080;
+        padding: 8px;
+        margin-bottom: 8px;
+        font-size: 11px;
+      }
+
+      .file-item-name {
+        font-weight: bold;
+        color: #0000ff;
+        margin-bottom: 3px;
+      }
+
+      .file-item-info {
+        color: #666;
+        font-size: 10px;
+        margin-bottom: 5px;
+      }
+
+      .file-item-actions {
+        display: flex;
+        gap: 5px;
+      }
+
+      .file-item-actions button {
+        padding: 3px 8px;
+        font-size: 10px;
+        border: 1px solid #808080;
+        background: #d4d0c8;
+        cursor: pointer;
+      }
+
+      .file-item-actions button:hover {
+        background: #ff69b4;
+        color: #fff;
+      }
+
+      .messages-panel {
+        flex: 1;
+        background: #ffffff;
+        border: 1px dashed rgb(255, 110, 195);
+        display: flex;
+        flex-direction: column;
+      }
+
+      .messages {
+        flex: 1;
+        overflow-y: scroll;
+        padding: 5px;
+        font-size: 11px;
+        background: #ffffff;
+        font-family: "MS Gothic", monospace;
+      }
+
+      .message {
+        margin-bottom: 2px;
+        display: flex;
+        gap: 5px;
+        line-height: 16px;
+      }
+
+      .message-time {
+        color: #666;
+        white-space: nowrap;
+      }
+
+      .message-icon {
+        width: 16px;
+        height: 16px;
+        flex-shrink: 0;
+      }
+
+      .message-name {
+        color: #0000ff;
+        font-weight: bold;
+        white-space: nowrap;
+      }
+
+      .message-text {
+        color: #000;
+        word-break: break-word;
+        display: inline-block;
+        vertical-align: top;
+        max-width: calc(100% - 150px);
+      }
+
+      .message-text b {
+        font-weight: bold;
+      }
+
+      .message-text i {
+        font-style: italic;
+      }
+
+      .message-text u {
+        text-decoration: underline;
+      }
+
+      .message-text s {
+        text-decoration: line-through;
+      }
+
+      .formatting-toolbar {
+        background: #ffffff;
+        padding: 3px;
+        border: 1px solid #ffffff;
+        margin-bottom: 5px;
+        display: flex;
+        gap: 2px;
+      }
+
+      .format-btn {
+        background: #ffffff;
+        border: 1px solid #fff;
+        border-bottom-color: #000000;
+        padding: 2px 6px;
+        font-size: 11px;
+        cursor: pointer;
+        font-family: "MS UI Gothic", sans-serif;
+        min-width: 24px;
+      }
+
+      .format-btn:active {
+        border-style: inset;
+      }
+
+      .format-btn.active {
+        background: #ff69b4;
+        color: #fff;
+        border-color: #ff1493;
+      }
+
+      .emoji-picker {
+        position: absolute;
+        background: #fff;
+        border: 2px solid #808080;
+        padding: 10px;
+        z-index: 1000;
+        max-width: 400px;
+        max-height: 300px;
+        overflow-y: auto;
+        display: grid;
+        grid-template-columns: repeat(8, 1fr);
+        gap: 5px;
+        box-shadow: 4px 4px 8px rgba(0, 0, 0, 0.3);
+      }
+
+      .emoji-picker span {
+        font-size: 20px;
+        cursor: pointer;
+        padding: 3px;
+        text-align: center;
+        border: 1px solid transparent;
+      }
+
+      .emoji-picker span:hover {
+        background: #e0e0e0;
+        border: 1px solid #808080;
+      }
+
+      .emoji-picker img {
+        width: 40px;
+        height: 40px;
+        object-fit: cover;
+        cursor: pointer;
+        border: 1px solid transparent;
+        padding: 2px;
+      }
+
+      .emoji-picker img:hover {
+        background: #e0e0e0;
+        border: 1px solid #808080;
+      }
+
+      .hit-counter {
+        background: #d4d0c8;
+        padding: 8px;
+        border-bottom: 1px solid #808080;
+        text-align: center;
+      }
+
+      .online-now {
+        background: #fff;
+        padding: 5px;
+        border-bottom: 1px solid #808080;
+        text-align: center;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+      }
+
+      .under-construction {
+        border-bottom: 1px solid #808080;
+      }
+
+      .file-share-dropdown {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        margin-top: 2px;
+        background: #fff;
+        border: 2px solid #808080;
+        z-index: 10001;
+        box-shadow: 4px 4px 8px rgba(0, 0, 0, 0.3);
+        width: 400px;
+        padding: 0;
+      }
+
+      .file-share-dropdown.show {
+        display: block;
+      }
+
+      .dropdown-header {
+        background: linear-gradient(to bottom, #ffb3d9, #ff8fc7);
+        padding: 4px 8px;
+        color: #fff;
+        font-size: 11px;
+        font-weight: bold;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .dropdown-header .close-btn {
+        background: #c0c0c0;
+        border: 1px solid #fff;
+        width: 16px;
+        height: 14px;
+        padding: 0;
+        font-size: 10px;
+        cursor: pointer;
+      }
+
+      .dropdown-content {
+        padding: 15px;
+      }
+
+      .file-drop-zone {
+        border: 2px dashed #808080;
+        padding: 40px;
+        text-align: center;
+        background: #ffffff;
+        cursor: pointer;
+        margin-bottom: 15px;
+      }
+
+      .file-drop-zone:hover {
+        background: #ffffff;
+        border-color: #ff69b4;
+      }
+
+      .file-drop-zone.dragover {
+        background: #ffffff;
+        border-color: #ff1493;
+      }
+
+      .upload-progress {
+        display: none;
+        margin-top: 10px;
+      }
+
+      .progress-bar {
+        width: 100%;
+        height: 20px;
+        background: #fff;
+        border: 1px solid #808080;
+        position: relative;
+      }
+
+      .progress-fill {
+        height: 100%;
+        background: linear-gradient(to right, #0000ff, #ff69b4);
+        width: 0%;
+        transition: width 0.3s;
+      }
+
+      .typing-indicator {
+        font-size: 10px;
+        color: #666;
+        font-style: italic;
+        padding: 5px;
+        min-height: 20px;
+      }
+
+      body.dark-mode {
+        background: #1a1a1a;
+      }
+
+      body.dark-mode .window {
+        background: #2d2d2d;
+      }
+
+      body.dark-mode .messages {
+        background: #1a1a1a;
+        color: #e0e0e0;
+      }
+
+      body.dark-mode .message-text {
+        color: #e0e0e0;
+      }
+
+      body.dark-mode .sidebar {
+        background: #3a2a3a;
+      }
+
+      body.dark-mode .members-list {
+        background: #2d2d2d;
+      }
+
+      body.dark-mode .user-count {
+        background: #1a1a1a;
+      }
+
+      body.dark-mode .file-share-dropdown {
+        background: #2d2d2d;
+        border-color: #555;
+      }
+
+      body.dark-mode .dropdown-content {
+        background: #2d2d2d;
+      }
+
+      body.dark-mode .file-drop-zone {
+        background: #1a1a1a;
+        border-color: #555;
+        color: #e0e0e0;
+      }
+
+      body.dark-mode .file-drop-zone:hover {
+        background: #252525;
+        border-color: #ff69b4;
+      }
+
+      body.dark-mode .sidebar-controls {
+        background: #2d2d2d;
+      }
+
+      body.dark-mode .input-area {
+        background: #3a2a3a;
+      }
+
+      body.dark-mode .sidebar-header {
+        background: linear-gradient(to right, #6a1b4d, #4d1438, #6a1b4d);
+      }
+
+      body.dark-mode .visitor-counter {
+        background: #2d2d2d;
+      }
+
+      body.dark-mode .status-marquee-container {
+        background: #1a1a1a;
+      }
+
+      body.dark-mode .status-marquee {
+        color: #ff69b4;
+      }
+
+      body.dark-mode .section-header {
+        background: linear-gradient(to bottom, #6a1b4d, #4d1438);
+      }
+
+      body.dark-mode .section-content {
+        background: #3a2a3a;
+      }
+
+      body.dark-mode .mood-indicator {
+        background: #2d2d2d;
+      }
+
+      body.dark-mode .sidebar-footer {
+        background: linear-gradient(to right, #4d1438, #3a2a3a, #4d1438);
+      }
+
+      /* Search Panel Styles */
+      .search-panel {
+        position: fixed;
+        right: -420px;
+        top: 0;
+        width: 420px;
+        height: 100vh;
+        background: #ffffff;
+        border: 1px dashed pink;
+        z-index: 1000;
+        transition: right 0.3s ease;
+        display: flex;
+        flex-direction: column;
+        box-shadow: -8px 0 16px rgba(0, 0, 0, 0.5);
+      }
+
+      .search-panel.active {
+        right: 0;
+      }
+
+      .search-panel-header {
+        background: linear-gradient(to bottom, #ffb3d9, #ff8fc7);
+        padding: 5px 8px;
+        color: #fff;
+        font-size: 10px;
+        font-weight: bold;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        cursor: pointer;
+        user-select: none;
+      }
+
+      .search-panel-header:hover {
+        background: linear-gradient(to bottom, #ff8fc7, #ffb3d9);
+      }
+
+      .close-search-btn {
+        width: 18px;
+        height: 16px;
+        padding: 0;
+        border: 1px solid #000;
+        background: #ffe6f2;
+        font-size: 12px;
+        cursor: pointer;
+        color: #000;
+        font-weight: bold;
+      }
+
+      .close-search-btn:active {
+        border-style: inset;
+      }
+
+      .search-panel-body {
+        flex: 1;
+        overflow-y: auto;
+        padding: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        background: #ffd9ec;
+        border: 1px dashed pink;
+      }
+
+      	 
+	 #doily{
+        border-width:25px;
+        width:fit-content;
+        height:fit-content;;
+        border-style:solid;
+		border-width:15px;
+        border-image: url("border.webp") 12 fill round;
+		margin:auto;
+	     margin-top:50px;
+		}
+    
+      .search-input-wrapper {
+        background: #fff;
+        border: 1px solid #808080;
+        padding: 8px;
+      }
+
+      .search-input {
+        width: 100%;
+        padding: 6px;
+        border: 1px solid #000;
+        font-size: 11px;
+        font-family: "MS UI Gothic", "MS PGothic", sans-serif;
+        background: #fff;
+      }
+
+      .search-filters {
+        background: #fff;
+        border: 1px solid #808080;
+        padding: 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .search-filter-label {
+        font-size: 11px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-family: "MS UI Gothic", sans-serif;
+      }
+
+      .search-user-input {
+        width: 100%;
+        padding: 4px;
+        border: 1px solid #000;
+        font-size: 11px;
+        font-family: "MS UI Gothic", sans-serif;
+        margin-top: 6px;
+        background: #fff;
+      }
+
+      .search-results {
+        flex: 1;
+        background: #fff;
+        border: 1px solid #808080;
+        padding: 8px;
+        overflow-y: auto;
+        min-height: 200px;
+        font-family: "MS Gothic", monospace;
+      }
+
+      .search-placeholder {
+        text-align: center;
+        color: #808080;
+        font-size: 11px;
+        padding: 30px 20px;
+        font-style: italic;
+        font-family: "MS UI Gothic", sans-serif;
+      }
+
+      .search-result-item {
+        background: #ffe6f2;
+        border: 1px solid #ff69b4;
+        padding: 10px;
+        margin-bottom: 8px;
+        font-size: 11px;
+        cursor: pointer;
+        transition: background 0.2s;
+      }
+
+      .search-result-item:hover {
+        background: #ffd9ec;
+      }
+
+      .search-result-item:active {
+        background: #ffcceb;
+      }
+
+      .search-result-header {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 6px;
+        font-weight: bold;
+        align-items: center;
+      }
+
+      .search-result-user {
+        color: #ff1493;
+        font-family: "MS UI Gothic", sans-serif;
+      }
+
+      .search-result-time {
+        color: #666;
+        font-size: 10px;
+        font-family: "MS UI Gothic", sans-serif;
+      }
+
+      .search-result-text {
+        color: #000;
+        word-break: break-word;
+        font-family: "MS Gothic", monospace;
+        line-height: 1.4;
+      }
+
+      .search-highlight {
+        background: #ff5f79d8;
+        font-weight: bold;
+        padding: 0 2px;
+      }
+
+      body.dark-mode .search-panel {
+        background: #1a1a1a;
+      }
+
+      body.dark-mode .search-panel-body {
+        background: #1a1a1a;
+      }
+
+      body.dark-mode .search-input-wrapper {
+        background: #2d2d2d;
+      }
+
+      body.dark-mode .search-input {
+        background: #1a1a1a;
+        color: #e0e0e0;
+        border-color: #404040;
+      }
+
+      body.dark-mode .search-filters {
+        background: #2d2d2d;
+        color: #e0e0e0;
+        border-color: #404040;
+      }
+
+      body.dark-mode .search-results {
+        background: #1a1a1a;
+        border-color: #404040;
+      }
+
+      body.dark-mode .search-result-item {
+        background: #2d2d2d;
+        color: #e0e0e0;
+        border-color: #404040;
+      }
+
+      body.dark-mode .search-result-item:hover {
+        background: #3a3a3a;
+      }
+
+      body.dark-mode .search-placeholder {
+        color: #808080;
+      }
+
+      body.dark-mode .search-result-user {
+        color: #66b3ff;
+      }
+
+      body.dark-mode .search-result-time {
+        color: #999;
+      }
+
+      body.dark-mode .search-highlight {
+        background: #666600;
+        color: #ffff00;
+      }
+
+      /* Webamp Player Styles */
+      #webamp-container {
+        width: 50%;
+        height: auto;
+        min-height: 76px;
+        pointer-events: none !important;
+        
+      }
+
+      body.dark-mode .sidebar > div:last-child {
+        background: #2d2d2d;
+        border-top-color: #404040;
+      }
+
+      /* Status Dots */
+      .status-dot {
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        margin-right: 5px;
+        animation: blink 1.5s infinite;
+      }
+
+      .online-dot {
+        background: #00ff00;
+        box-shadow: 0 0 5px #00ff00;
+      }
+
+      .offline-dot {
+        background: #ff0000;
+        box-shadow: 0 0 5px #ff0000;
+      }
+
+      @keyframes blink {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.3; }
+      }
+
+      .offline-header {
+        background: white !important;
+      }
+
+      .offline-header:hover {
+        background: white !important;
+      }
+
+      .member-item.offline .member-pfp {
+        filter: grayscale(100%);
+        opacity: 0.7;
+      }
+
+      .member-item.offline .member-name {
+        color: #666;
+      }
+
+      .member-item.offline .member-time {
+        color: #999;
+      }
+
+      .search-result-user-pic {
+        width: 30px;
+        height: 30px;
+        border: 1px solid #808080;
+        object-fit: cover;
+        margin-right: 8px;
+        vertical-align: middle;
+      }
+
+      body.dark-mode .hit-counter {
+        background: #2d2d2d;
+        color: #e0e0e0;
+      }
+
+      body.dark-mode .online-now {
+        background: #1a1a1a;
+        color: #e0e0e0;
+      }
+
+      .file-upload-modal {
+        position: fixed;
+        background: #fff;
+        border: 2px solid #808080;
+        padding: 0;
+        z-index: 10001;
+        box-shadow: 4px 4px 8px rgba(0, 0, 0, 0.3);
+        display: none;
+      }
+
+      .file-upload-body {
+        padding: 15px;
+        max-height: 600px;
+        overflow-y: auto;
+      }
+
+      body.dark-mode .file-upload-modal {
+        background: #2d2d2d;
+        color: #e0e0e0;
+      }
+
+      body.dark-mode #kaomojiCategoriesList {
+        background: #1a1a1a !important;
+      }
+
+      /* Quote/Reply Styling */
+      .quote-line {
+        margin: 2px 0;
+        padding-left: 10px;
+        border-left: 3px solid #808080;
+        background: rgba(255, 131, 189, 0.521);
+      }
+
+      .quote-marker {
+        color: #808080;
+        font-weight: bold;
+        margin-right: 5px;
+      }
+
+      .quoted-text {
+        color: #666;
+        font-style: italic;
+      }
+
+      body.dark-mode .quote-line {
+        border-left-color: #666;
+        background: rgba(255, 255, 255, 0.05);
+      }
+
+      body.dark-mode .quoted-text {
+        color: #aaa;
+      }
+
+      .sidebar {
+        width: 250px;
+        background: #fff;
+border: 1px dashed pink;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .sidebar-header {
+        padding: 8px;
+        text-align: center;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .deco-gif {
+        width: 20px;
+        height: 20px;
+        image-rendering: pixelated;
+      }
+
+      .user-count {
+        padding: 5px;
+        font-size: 11px;
+        background: #fff;
+        border-bottom: 1px solid #808080;
+        text-align: center;
+      }
+
+      .visitor-counter {
+        background: #d4d0c8;
+        padding: 6px;
+        border-bottom: 1px solid #808080;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+      }
+
+      .counter-display {
+        font-family: "Courier New", monospace;
+        font-size: 10px;
+        font-weight: bold;
+        background: #000;
+        color: #0f0;
+        padding: 3px 6px;
+        border: 1px solid #808080;
+        letter-spacing: 1px;
+      }
+
+      .status-marquee-container {
+        background: #fff;
+        border-bottom: 1px solid #808080;
+        padding: 3px;
+      }
+
+      .status-marquee {
+        font-size: 10px;
+        color:#ff45b8;
+        font-weight: bold;
+      }
+      .kek{
+        color: #000;
+      }
+      .sidebar-section {
+        border-bottom: 1px solid #808080;
+      }
+
+      .section-header {
+        background: white;
+        color: #fff;
+        padding: 5px 8px;
+        font-size: 10px;
+        font-weight: bold;
+        cursor: pointer;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        user-select: none;
+      }
+
+      .section-header:hover {
+        background: white;
+      }
+
+      .toggle-arrow {
+        transition: transform 0.3s;
+      }
+
+      .toggle-arrow.collapsed {
+        transform: rotate(-90deg);
+      }
+
+      .section-content {
+        background: #ffffff;
+       border: 1px dashed pink;
+        padding: 8px;
+        max-height: 150px;
+        overflow-y: auto;
+        transition: max-height 0.3s ease-out;
+      }
+
+      .section-content.collapsed {
+        max-height: 0;
+        padding: 0;
+        overflow: hidden;
+      }
+
+      .badges-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 5px;
+        justify-items: center;
+      }
+
+      .badges-grid img {
+        width: 88px;
+        height: 31px;
+        image-rendering: pixelated;
+        cursor: pointer;
+        transition: transform 0.2s;
+      }
+
+      .badges-grid img:hover {
+        transform: scale(1.1);
+      }
+
+      .mood-indicator {
+        background: #ffffff;
+        padding: 6px;
+        border-bottom: 1px solid #ffffff;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .mood-select {
+        flex: 1;
+        padding: 3px;
+        border: 1px solid #ffffff;
+        font-size: 10px;
+        font-family: "MS UI Gothic", sans-serif;
+        background: #fff;
+      }
+
+      .sidebar-divider {
+        padding: 3px 0;
+        background: #ffffff;
+      }
+
+      .sidebar-footer {
+        background:white;
+        padding: 8px;
+        text-align: center;
+        border-top: 1px solid #ff69b4;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+      }
+
+      .sidebar-controls {
+        padding: 5px;
+        background: #fff;
+        border-bottom: 1px solid #808080;
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+      }
+
+      .user-search-input {
+        width: 100%;
+        color: white;
+        padding: 4px;
+        border: 1px solid #ffffff;
+        font-size: 10px;
+        font-family: "MS UI Gothic", sans-serif;
+        background: #fff;
+      }
+
+      .user-sort-select {
+        width: 100%;
+        color: white;
+        padding: 4px;
+        border: 1px solid #ffffff;
+        font-size: 1px;
+        font-family: "MS UI Gothic", sans-serif;
+        background: #ffffff;
+        cursor: pointer;
+      }
+
+      .sidebar-btn {
+        background: #ffffff;
+        border: 1px solid #ffffff;
+        padding: 4px 6px;
+        font-size: 10px;
+        cursor: pointer;
+        font-family: "MS UI Gothic", sans-serif;
+        text-align: center;
+        width: 100%;
+      }
+
+      .sidebar-btn:active {
+        border-style: inset;
+      }
+
+      .sidebar-btn.active {
+        background: #ff69b4;
+        color: #fff;
+      }
+
+      .members-list {
+        flex: 1;
+        overflow-y: auto;
+        padding: 5px;
+        font-size: 11px;
+      }
+
+      .member-item {
+        padding: 4px;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        cursor: pointer;
+        border-bottom: 1px solid #d4d0c8;
+      }
+
+      .member-item:hover {
+        background: #e8e4e0;
+      }
+
+      .member-pfp {
+        width: 30px;
+        height: 30px;
+        border: 1px solid #808080;
+        object-fit: cover;
+        flex-shrink: 0;
+      }
+
+      .member-info {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .member-name {
+        font-size: 11px;
+        font-weight: bold;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .member-time {
+        font-size: 9px;
+        color: #666;
+      }
+
+      .profile-modal {
+        display: none;
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background: #fff;
+        border: 2px solid #808080;
+        padding: 0;
+        min-width: 400px;
+        z-index: 10000;
+        box-shadow: 4px 4px 8px rgba(0, 0, 0, 0.3);
+      }
+
+      .profile-modal-header {
+        background: linear-gradient(
+          to bottom,
+          #0a246a 0%,
+          #a6caf0 3%,
+          #2e6dca 6%,
+          #2359aa 96%,
+          #1941a5 100%
+        );
+        padding: 3px 5px;
+        color: #fff;
+        font-size: 12px;
+        font-weight: bold;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .profile-modal-body {
+        padding: 15px;
+      }
+
+      .profile-header {
+        display: flex;
+        gap: 15px;
+        margin-bottom: 15px;
+      }
+
+      .profile-main-pic {
+        width: 120px;
+        height: 120px;
+        border: 2px solid #808080;
+        object-fit: cover;
+      }
+
+      .profile-details {
+        flex: 1;
+      }
+
+      .profile-username {
+        font-size: 24px;
+        font-weight: bold;
+        margin-bottom: 10px;
+      }
+
+      .profile-info {
+        font-size: 11px;
+        line-height: 1.5;
+      }
+
+      .profile-actions {
+        background: #f0f0f0;
+        border: 2px solid #808080;
+        padding: 10px;
+        margin-top: 15px;
+      }
+
+      .profile-actions-title {
+        background: linear-gradient(to right, #003399, #0066cc);
+        color: #fff;
+        padding: 5px;
+        font-size: 12px;
+        font-weight: bold;
+        margin: -10px -10px 10px -10px;
+      }
+
+      .profile-action-btn {
+        display: inline-block;
+        background: #c0c0c0;
+        border: 1px solid #fff;
+        border-right-color: #808080;
+        border-bottom-color: #808080;
+        padding: 4px 8px;
+        font-size: 10px;
+        cursor: pointer;
+        margin: 2px;
+      }
+
+      .profile-action-btn:active {
+        border-style: inset;
+      }
+
+      .modal-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 9999;
+      }
+
+      .input-area {
+        background: #ffffff;
+        padding: 8px;
+        border-top: 1px solid #ffffff;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .input-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 11px;
+      }
+
+      .input-label {
+        white-space: nowrap;
+        font-size: 11px;
+      }
+
+      .name-input,
+      .color-select {
+        flex: 1;
+        padding: 2px 4px;
+        border: 1px solid #808080;
+        font-size: 11px;
+        font-family: "MS UI Gothic", sans-serif;
+      }
+
+      .profile-pic {
+        width: 120px;
+        height: 120px;
+        border: 2px solid #808080;
+        background: #fff;
+        object-fit: cover;
+      }
+
+      .checkbox-row {
+        display: flex;
+        gap: 10px;
+        font-size: 11px;
+      }
+
+      .checkbox-row label {
+        display: flex;
+        align-items: center;
+        gap: 3px;
+      }
+
+      .message-input-area {
+        background: #ffffff;
+        padding: 5px;
+        border: 1px solid #ffffff;
+      }
+
+      .message-input {
+        width: 100%;
+        padding: 2px;
+        border: 1px inset #808080;
+        font-size: 11px;
+        font-family: "MS UI Gothic", sans-serif;
+        resize: none;
+        background: #ffffff;
+      }
+
+      .send-button {
+        background: #ff1493;
+        color: #fff;
+        border: 1px solid #808080;
+        padding: 3px 15px;
+        font-size: 11px;
+        cursor: pointer;
+        font-weight: bold;
+      }
+
+      .send-button:active {
+        border-style: inset;
+      }
+
+      /* Scrollbar styling for Windows 2000 look */
+      ::-webkit-scrollbar {
+        width: 16px;
+        height: 16px;
+      }
+
+      ::-webkit-scrollbar-track {
+        background: #d4d0c8;
+      }
+
+      ::-webkit-scrollbar-thumb {
+        background: #c0c0c0;
+        border: 1px solid #808080;
+      }
+
+      ::-webkit-scrollbar-thumb:hover {
+        background: #a0a0a0;
+      }
+
+      ::-webkit-scrollbar-button {
+        background: #c0c0c0;
+        border: 1px solid #808080;
+        width: 16px;
+        height: 16px;
+      }
+
+      @media (max-width: 768px) {
+        .chat-container {
+          flex-direction: column;
+          height: auto;
+        }
+
+        .messages-panel {
+          border-right: none;
+          border-bottom: 1px solid #808080;
+          height: 300px;
+        }
+
+        .sidebar {
+          width: 100%;
+          height: 200px;
+        }
+      }
+
+      @keyframes slideIn {
+        from {
+          transform: translateX(400px);
+          opacity: 0;
+        }
+        to {
+          transform: translateX(0);
+          opacity: 1;
+        }
+      }
+
+      @keyframes slideOut {
+        from {
+          transform: translateX(0);
+          opacity: 1;
+        }
+        to {
+          transform: translateX(400px);
+          opacity: 0;
+        }
+      }
+
+      .mention {
+        background: #e1f5fe;
+        color: #0277bd;
+        padding: 2px 4px;
+        border-radius: 3px;
+        font-weight: bold;
+        cursor: pointer;
+      }
+
+      .mention:hover {
+        background: #b3e5fc;
+        color: #01579b;
+      }
+
+      body.dark-mode .mention {
+        background: #01579b;
+        color: #b3e5fc;
+      }
+
+      body.dark-mode .mention:hover {
+        background: #0277bd;
+        color: #e1f5fe;
+      }
+
+      .mention-everyone {
+        background: #ff6b6b !important;
+        color: #fff !important;
+        animation: pulse 2s infinite;
+      }
+
+      body.dark-mode .mention-everyone {
+        background: #d63031 !important;
+        color: #fff !important;
+      }
+
+      @keyframes pulse {
+        0%, 100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.8;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="window">
+      <div class="menu-bar" style="position: relative;">
+        <div class="menu-item" id="searchToggleBtn">検索</div>
+        <div class="menu-item" id="fileShareBtn">📁 ファイル共有</div>
+        <div class="menu-item" id="kaomojiMenuBtn">カオモジ</div>
+        <div class="menu-item" id="playlistMenuBtn">プレイリスト</div>
+        <div class="menu-item active">アクティブ</div>
+        <div class="menu-item" style="margin-left: auto">
+        <span id="topMemberCount">0</span> users online!!
+        </div>
+
+        <!-- File Sharing Dropdown (positioned relative to button) -->
+        <div class="file-share-dropdown" id="fileShareDropdown">
+          <div class="dropdown-header">
+            <span>📁 ファイル共有 - File Sharing</span>
+            <button class="close-btn" onclick="closeFileShareDropdown(); event.stopPropagation();">×</button>
+          </div>
+          <div class="dropdown-content">
+            <div class="file-drop-zone" id="fileDropZone">
+              <p style="margin: 0; font-size: 14px; font-weight: bold;">📎 ドラッグ＆ドロップ</p>
+              <p style="margin: 8px 0 0 0; font-size: 11px; color: #666;">またはクリックしてファイルを選択 (Max: 200MB)</p>
+              <input type="file" id="fileInput" style="display: none;" />
+            </div>
+            <div class="upload-progress" id="uploadProgress">
+              <p id="uploadStatus" style="font-size: 11px; margin-bottom: 5px;">uploading...</p>
+              <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Kaomoji Dropdown -->
+        <div class="file-share-dropdown" id="kaomojiDropdown">
+          <div class="dropdown-header">
+            <span> 顔文字 - kaomoji</span>
+            <button class="close-btn" onclick="closeKaomojiDropdown(); event.stopPropagation();">×</button>
+          </div>
+          <div class="dropdown-content" style="max-height: 400px; overflow-y: auto;">
+            <div style="margin-bottom: 10px;">
+              <input type="text" id="customKaomojiInput" placeholder="Add custom kaomoji..." style="width: calc(100% - 60px); padding: 4px; border: 1px solid #808080; font-size: 11px; margin-right: 5px;">
+              <button onclick="addCustomKaomojiFromDropdown()" style="background: #ff1493; color: #fff; border: 1px solid #808080; padding: 4px 10px; font-size: 11px; cursor: pointer;">Add</button>
+            </div>
+            <div style="margin-bottom: 10px; border-bottom: 1px solid #808080; padding-bottom: 5px;">
+              <div style="font-size: 11px; font-weight: bold; margin-bottom: 5px;">Your Custom:</div>
+              <div id="customKaomojiListDropdown" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(60px, 1fr)); gap: 5px;"></div>
+            </div>
+            <div>
+              <div style="font-size: 11px; font-weight: bold; margin-bottom: 5px;">Categories:</div>
+              <div id="kaomojiCategoryButtonsDropdown" style="display: flex; flex-wrap: wrap; gap: 3px; margin-bottom: 10px;"></div>
+              <div id="kaomojiCategoriesListDropdown" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(60px, 1fr)); gap: 5px; background: #f0f0f0; padding: 10px; border: 1px solid #808080; max-height: 200px; overflow-y: auto;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Playlist Dropdown -->
+        <div class="file-share-dropdown" id="playlistDropdown">
+          <div class="dropdown-header">
+            <span>🎵 プレイリスト - playlist</span>
+            <button class="close-btn" onclick="closePlaylistDropdown(); event.stopPropagation();">×</button>
+          </div>
+          <div class="dropdown-content" style="max-height: 500px; overflow-y: auto;">
+            <div style="margin-bottom: 15px;">
+              <div style="font-size: 11px; margin-bottom: 10px;">
+                Paste your JSON playlist below. Webamp format:
+                <pre style="background: #f0f0f0; padding: 8px; margin: 8px 0; font-size: 9px; overflow-x: auto;">[
+  {
+    "metaData": {
+      "artist": "Artist Name",
+      "title": "Song Name"
+    },
+    "url": "https://...",
+    "duration": 5.322286
+  }
+]</pre>
+              </div>
+              <textarea
+                id="playlistJsonInputDropdown"
+                placeholder="Paste JSON playlist here..."
+                style="width: 100%; height: 200px; padding: 8px; border: 1px solid #808080; font-size: 11px; font-family: monospace; resize: vertical;"
+              ></textarea>
+            </div>
+            <div style="text-align: right; margin-bottom: 10px;">
+              <button onclick="importPlaylistFromDropdown()" style="background: #ff1493; color: #fff; border: 1px solid #808080; padding: 5px 20px; font-size: 11px; cursor: pointer; font-weight: bold; margin-right: 5px;">Import</button>
+              <button onclick="resetPlaylistFromDropdown()" style="background: #c0c0c0; border: 1px solid #808080; padding: 5px 20px; font-size: 11px; cursor: pointer;">Reset to Default</button>
+            </div>
+            <div id="playlistImportStatusDropdown" style="font-size: 10px; color: #666;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="chat-container">
+        <!-- Search Panel (Discord-style sliding from right) -->
+        <div class="search-panel" id="searchPanel">
+            <span> メッセージ検索</span>
+            <button id="closeSearchBtn" class="close-search-btn">×</button>
+          <div class="search-panel-body">
+            <div class="search-input-wrapper">
+              <input 
+                type="text" 
+                id="messageSearchInput" 
+                class="search-input" 
+                placeholder="Search messages..."
+              />
+            </div>
+            <div class="search-filters">
+              <label class="search-filter-label">
+                <input type="checkbox" id="searchFromUser" />
+                From specific user
+              </label>
+              <input 
+                type="text" 
+                id="searchUserName" 
+                class="search-user-input" 
+                placeholder="Username..."
+                style="display: none;"
+              />
+            </div>
+            <div class="search-results" id="searchResults">
+              <div class="search-placeholder">Type to search messages...</div>
+            </div>
+          </div>
+          <div class="sidebar-controls">
+            <input
+              type="text"
+              id="userSearch"
+              placeholder=" search users..."
+              class="user-search-input"
+            />
+            <select id="userSort" class="user-sort-select">
+              <option value="name">sort: name</option>
+              <option value="time">sort: join time</option>
+              <option value="online">sort: online duration</option>
+            </select>
+           
+          </div>
+        </div>
+
+        <div class="messages-panel">
+          <div class="messages" id="messages"></div>
+          <div class="typing-indicator" id="typingIndicator"></div>
+          <div class="input-area" style="background: #ffffff">
+            <div class="input-row">
+              <span class="input-label">名前</span>
+              <input
+                type="text"
+                class="name-input"
+                id="nameInput"
+                placeholder="名無しさん"
+              />
+            </div>
+            <div style="display: flex; gap: 8px; align-items: flex-start">
+              <div style="flex: 1">
+                <div class="checkbox-row">
+                  <label
+                    ><input type="checkbox" id="cookieCheck" /> クッキー</label
+                  >
+                  <label
+                    ><input type="checkbox" id="logCheck" />
+                    ログを取り込む</label
+                  >
+                  <label
+                    ><input type="checkbox" id="banCheck" /> ログ禁止</label
+                  >
+                </div>
+                <div class="formatting-toolbar">
+                  <button class="format-btn wysiwyg-btn" data-tag="b" title="Bold">
+                    <b>B</b>
+                  </button>
+                  <button class="format-btn wysiwyg-btn" data-tag="i" title="Italic">
+                    <i>I</i>
+                  </button>
+                  <button class="format-btn wysiwyg-btn" data-tag="u" title="Underline">
+                    <u>U</u>
+                  </button>
+                  <button class="format-btn wysiwyg-btn" data-tag="s" title="Strike">
+                    S
+                  </button>
+                  <button class="format-btn" data-tag="color" title="Color">
+                    🎨
+                  </button>
+                  <button class="format-btn" data-tag="url" title="Link">
+                    🔗
+                  </button>
+                  <button
+                    class="format-btn"
+                    id="emojiPickerBtn"
+                    title="Emoji Picker"
+                  >
+                    😊
+                  </button>
+
+                </div>
+                <div
+                  id="emojiPicker"
+                  class="emoji-picker"
+                  style="display: none"
+                ></div>
+                <div class="message-input-area">
+                  <textarea
+                    class="message-input"
+                    id="messageInput"
+                    rows="2"
+                    placeholder="メッセージを入力..."
+                  ></textarea>
+                </div>
+              </div>
+              <img
+                class="profile-pic"
+                id="profilePic"
+                src="default.webp"
+                alt="icon"
+                style="cursor: pointer"
+                title="Click to customize"
+              />
+            </div>
+            <div style="text-align: right">
+              <button class="send-button" id="sendButton">send!!</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="sidebar">
+          <center><img src="online.gif" width="72px"></center> <div class="user-count" id="userCount">0</div>
+          <!-- Online Users Section -->
+          <div class="sidebar-section">
+            <div class="section-header" onclick="toggleSection('onlineSection')">
+              <span><span class="status-dot online-dot"></span> <div class="kek"> オンライン</div></span>
+              <span class="toggle-arrow" id="onlineSectionArrow">▼</span>
+            </div>
+            <div class="section-content" id="onlineSection">
+              <div class="members-list" id="onlineMembersList"></div>
+            </div>
+          </div>
+
+          <!-- Offline Users Section -->
+          <div class="sidebar-section">
+            <div class="section-header offline-header" onclick="toggleSection('offlineSection')">
+              <span><span class="status-dot offline-dot"></span> <div class="kek"> オフライン</div></span>
+              <span class="toggle-arrow" id="offlineSectionArrow">▼</span></div>
+            </div>
+            <div class="section-content" id="offlineSection">
+              <div class="members-list" id="offlineMembersList"></div>
+            </div>
+          
+ 
+          <div id="webamp-container"></div>
+          </div>
+          </div>
+          </div>
+      </div>
+    </div>
+<style>
+
+</style>
+    <!-- Settings Modal -->
+    <div
+      id="settingsModal"
+      style="
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 9999;
+      "
+    >
+      <div
+        style="
+          position: absolute;
+          top: 50%;
+          left: 50%;
+          transform: translate(-50%, -50%);
+          background: #fff;
+          border: 2px solid #808080;
+          padding: 20px;
+          min-width: 400px;
+        "
+      >
+        <div
+          style="
+            background: linear-gradient(to bottom, #ffb3d9, #ff8fc7);
+            padding: 3px 5px;
+            color: #fff;
+            font-size: 12px;
+            font-weight: bold;
+            margin: -20px -20px 15px -20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+          "
+        >
+          <span>⚙️ Settings</span>
+          <button
+            onclick="closeSettingsModal()"
+            style="
+              width: 16px;
+              height: 14px;
+              padding: 0;
+              border: 1px solid #fff;
+              background: #c0c0c0;
+              font-size: 10px;
+              cursor: pointer;
+            "
+          >
+            ×
+          </button>
+        </div>
+
+        <div style="margin-bottom: 15px">
+          <label
+            style="
+              display: block;
+              font-size: 11px;
+              margin-bottom: 5px;
+              font-weight: bold;
+            "
+            >Custom Profile Picture URL:</label
+          >
+          <input
+            type="text"
+            id="customPfpUrl"
+            placeholder="Enter image URL..."
+            style="
+              width: 100%;
+              padding: 4px;
+              border: 1px solid #808080;
+              font-size: 11px;
+              font-family: &quot;MS UI Gothic&quot;, sans-serif;
+            "
+          />
+        </div>
+
+        <div style="margin-bottom: 15px">
+          <label
+            style="
+              display: block;
+              font-size: 11px;
+              margin-bottom: 5px;
+              font-weight: bold;
+            "
+            >Custom Message Icon:</label
+          >
+          <input
+            type="text"
+            id="customMessageIcon"
+            placeholder="Enter emoji or 10x10px image URL..."
+            style="
+              width: 100%;
+              padding: 4px;
+              border: 1px solid #808080;
+              font-size: 11px;
+              font-family: &quot;MS UI Gothic&quot;, sans-serif;
+            "
+          />
+          <div style="font-size: 10px; color: #666; margin-top: 3px">
+            Use emoji (☘️) or a small image URL (10x10px recommended)
+          </div>
+        </div>
+
+        <div style="margin-bottom: 15px">
+          <label
+            style="
+              display: block;
+              font-size: 11px;
+              margin-bottom: 5px;
+              font-weight: bold;
+            "
+            >Name Theme:</label
+          >
+          <input
+            type="text"
+            id="nameThemeSelect"
+            placeholder="rainbow, #ff0000, red, etc..."
+            style="
+              width: 100%;
+              padding: 4px;
+              border: 1px solid #808080;
+              font-size: 11px;
+              font-family: &quot;MS UI Gothic&quot;, sans-serif;
+            "
+          />
+          <div style="font-size: 10px; color: #666; margin-top: 3px">
+            Use 'rainbow', 'default', hex code (#ff0000), or color name (red,
+            blue, etc.)
+          </div>
+        </div>
+
+        <div style="margin-bottom: 15px">
+          <label
+            style="
+              display: block;
+              font-size: 11px;
+              margin-bottom: 5px;
+              font-weight: bold;
+            "
+            >Encryption Password:</label
+          >
+          <input
+            type="password"
+            id="encryptionWord"
+            placeholder="Enter encryption password..."
+            style="
+              width: 100%;
+              padding: 4px;
+              border: 1px solid #808080;
+              font-size: 11px;
+              font-family: &quot;MS UI Gothic&quot;, sans-serif;
+            "
+          />
+          <div style="font-size: 10px; color: #666; margin-top: 3px">
+            Only users with the same password can read encrypted messages
+          </div>
+        </div>
+
+        <div style="margin-bottom: 15px">
+          <label style="display: flex; align-items: center; font-size: 11px">
+            <input
+              type="checkbox"
+              id="encryptMessages"
+              style="margin-right: 5px"
+            />
+            Encrypt my messages
+          </label>
+        </div>
+
+        <div style="text-align: right">
+          <button
+            onclick="saveSettings()"
+            style="
+              background: #ff9bd0;
+              color: #fff;
+              border: 1px solid #808080;
+              padding: 5px 20px;
+              font-size: 11px;
+              cursor: pointer;
+              font-weight: bold;
+              margin-right: 5px;
+            "
+          >
+            Save
+          </button>
+          <button
+            onclick="closeSettingsModal()"
+            style="
+              background: #c0c0c0;
+              border: 1px solid #808080;
+              padding: 5px 20px;
+              font-size: 11px;
+              cursor: pointer;
+            "
+          >
+            Cancel
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Profile Modal -->
+    <div class="modal-overlay" id="profileOverlay"></div>
+    <div class="profile-modal" id="profileModal">
+      <div class="profile-modal-header">
+        <span id="profileModalTitle">User Profile</span>
+        <button
+          onclick="closeProfileModal()"
+          style="
+            width: 16px;
+            height: 14px;
+            padding: 0;
+            border: 1px solid #fff;
+            background: #c0c0c0;
+            font-size: 10px;
+            cursor: pointer;
+          "
+        >
+          ×
+        </button>
+      </div>
+      <div class="profile-modal-body">
+        <div class="profile-header">
+          <img
+            class="profile-main-pic"
+            id="profileMainPic"
+            src="https://i.pinimg.com/originals/37/8e/45/378e452a0664fbe6b2409bb42a8e06bb.gif"
+            alt="Profile"
+          />
+          <div class="profile-details">
+            <div class="profile-username" id="profileUsername">defaultさん</div>
+            <div class="profile-info">
+              <div id="profileOnlineTime">online: 0h 0m</div>
+              <div id="profileJoinTime">joined: --</div>
+            </div>
+          </div>
+        </div>
+        <div class="profile-actions">
+          <div class="profile-actions-title">xexexexexexeexexex</div>
+          <button class="profile-action-btn">:)</button>
+          <button class="profile-action-btn">:(</button>
+          <button class="profile-action-btn">:3</button>
+        </div>
+      </div>
+    </div>
+
+
+
+    <!-- Landing Modal with Rules -->
+    <div
+      id="landingModal"
+      style="
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(255, 255, 255, 0.7);
+        z-index: 99999;
+      "
+    >
+      <div
+        style="
+          position: absolute;
+          top: 50%;
+          left: 50%;
+          transform: translate(-50%, -50%);
+          background: #fff !important;
+          padding: 0;
+          min-width: 500px;
+          max-width: 600px;
+          box-shadow: 0 8px 32px rgba(255, 235, 255, 0.8);
+          z-index: 100000;
+        "
+      >
+
+        <div id="doily">
+             <div class="warning">
+			     <div style="background-image:url(polka-dot-frill.gif); background-size: contain; background-repeat: repeat-x; width: 100%; height: 60px; margin-bottom:10px;"></div>
+				 
+				 <a href=""><img width="350px;" style="float:right; margin-top:8px; padding-top:0px;" src="rimi5.png"></a>
+			 
+			     <center><h1>owo!!</h1></center>
+				 
+				 <p style="padding-top:10px; font-size: 10px; margin:7px;">
+          <div class="boxcontent">
+      <ol>
+                    <li class="li">you will not post any of the following:
+                      <ol class="list-alpha">
+                        <li>you will not post gores</li>
+                        <li>you will not be racist</li>
+                        <li>you will not post or request personal info.</li>
+                        <li>no spamming or flooding of any kind</li>
+                        <li>advertising (all forms) is not welcome—this includes any type of referral linking, "offers", soliciting, begging, stream threads, etc.</li>
+                        <li>anything suspicious</li>
+                      </ol>
+                    </li>
+    </div>
+    <style>.li{
+      list-style: decimal outside;
+    list-style-position: outside;
+    list-style-image: none;
+    list-style-type: decimal;
+    margin:12px;
+     font-size: 10px;
+    }
+    .list-alpha{list-style-type: lower-alpha;
+        margin-left:30px;
+    }</style>
+    </p>
+				 
+				 <p style="margin:12px; font-size: 10px;"> </p>
+				 
+				 <p style="margin:12px;font-size: 10px;">Agree with T&C to enter !!</p>
+				 
+				 <center style="margin-top:20px;">
+				 <img width="88px;" src="buttons02.gif">
+				 <img height="29px;" style="border:1px solid black;" src="stamps9.gif">
+				 </center>
+				 
+				 <center><img src="div40.webp"></center>
+				 
+				 <center>
+				  <a src="" target="_target"><img src="button.png"></a>
+				  <a src="" target="_target"><img src="ahava.jpeg"></a>
+				 </center>
+				   <div style="margin-bottom: 15px; color: #000 !important;">
+              <label style="display: flex; align-items: flex-start; margin-bottom: 10px; cursor: pointer; color: #000 !important;">
+                <input
+                  type="checkbox"
+                  id="agreeRules"
+                  style="margin-right: 8px; margin-top: 2px;"
+                />
+                <span style="color: #000 !important;">I have read and agree to follow the chat room rules</span>
+              </label>
+              
+              <label style="display: flex; align-items: flex-start; cursor: pointer; color: #000 !important;">
+                <input
+                  type="checkbox"
+                  id="agreeAge"
+                  style="margin-right: 8px; margin-top: 2px;"
+                />
+                <span style="color: #000 !important;">I confirm that I am 13 years of age or older</span>
+              </label>
+            </div>
+
+            <div id="landingError" style="color: #ff0000; font-size: 10px; margin-bottom: 10px; display: none;">
+              Pls accept both checkboxes to continue
+            </div>
+          </div>
+
+          <div style="text-align: center;">
+            <button
+              id="enterChatBtn"
+              onclick="enterChat()"
+              style="
+                background: #ffb8de;
+                color: #fff;
+                border: 1px solid #808080;
+                padding: 8px 40px;
+                font-size: 12px;
+                cursor: pointer;
+                font-weight: bold;
+              "
+            >
+              enter
+            </button>
+			 </div>
+			 </div>
+      </div>
+    </div>
+
+    <script src="./main.js"></script>
+    <script src="./ascii-animation.js"></script>
+    <script src="./script.js"></script>
+    
+  </body>
+</html>
